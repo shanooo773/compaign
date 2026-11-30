@@ -34,7 +34,7 @@ See [STUDIO-RELEASE.md](docs/STUDIO-RELEASE.md) for the additive 0003 account-se
 
 ## Historical readiness before live activation
 
-For the October 21 live quota, Gmail and stopped-outreach investigation, see [PRODUCTION-DIAGNOSIS.md](docs/PRODUCTION-DIAGNOSIS.md). The normal OAuth allowance is 5 starts per UTC day; the designated server-allowlisted test account retains 15, with a shared global cap of 50. Gmail and Outlook share the budget and failed/cancelled starts count. The observed October 21 allowance resets October 22 at 05:00 AM Asia/Karachi. The quota reporting fix was approved for commit, push and Worker deployment on October 21; limits and existing credentials must remain unchanged.
+The [October 21 production diagnosis](docs/PRODUCTION-DIAGNOSIS.md) documents the former Gmail and Outlook connection quotas and the stopped-outreach investigation. The current source removes the per-account and application-wide daily caps on OAuth connection starts. Applying this change requires deploying the API Worker.
 
 | Component                                                                                 | State                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,20 +47,6 @@ For the October 21 live quota, Gmail and stopped-outreach investigation, see [PR
 | Cloudflare access                                                                         | Authenticated account; Workers Free confirmed by owner; D1 and KV created and migrated, Worker deployed; no R2                                                |
 | Vercel access                                                                             | Authenticated as malang43; m-farhat-mehdi Hobby scope verified; frontend deployed using CLI                                                                   |
 | Production                                                                                | Mock production verified; OAuth enabled for connection testing; real sending and Groq remain off                                                              |
-
-## Temporary administrator OAuth test allowance
-
-The server-only `OAUTH_ADMIN_TEST_USER_IDS` configuration permits **15 OAuth connection starts per UTC day** for explicitly allowlisted existing account IDs. All other accounts retain **5**, and the application-wide limit remains **50**. Gmail and Outlook share the same account budget. This grants no other administrator privileges and does not enable sending or AI.
-
-The designated test email was resolved through a read-only D1 lookup to its existing immutable account ID. The prepared allowlist contains only that ID in ignored `apps/api/.wrangler/oauth-admin-test-config.json`; no personal identifier is embedded in application source or `.env.example`. Request bodies, profile names, email claims and client-side flags cannot set this configuration or override the authenticated user ID. An absent/empty/unmatched allowlist retains the normal limit.
-
-Existing `usage_counters` keys, values and UTC periods are reused unchanged. At a count of 5, an allowlisted account receives at most 10 additional starts, subject to the shared global allowance. Failed/cancelled attempts still count. There is no quota reset or separate fresh administrator counter.
-
-Per owner preference, the override remains until explicitly removed. Clearing/removing the allowlist restores 5 without rewriting usage; an account already above 5 must wait for the next UTC period. It does not cancel an already started OAuth flow or change PKCE/state/session/cookie validation.
-
-The owner approved pushing/deploying the reviewed Worker fix and activating the prepared server-side allowlist on October 21. Keep `OAUTH_ENABLED=true`, `LIVE_EMAIL_ENABLED=false`, `AI_PROVIDER=mock`, existing credential secrets and exact APP_ORIGIN unchanged. No migration, resource creation, quota reset, frontend deployment or credential change is needed. Do not put this variable in NEXT_PUBLIC_ settings or a user-editable profile. Only the designated account receives 15 when this configuration is active; verify its exact membership after deployment.
-
-Validation: **88 tests passed**, both workspace TypeScript checks and production build passed. Nine new tests cover existing-count preservation, shared-provider 15 cap, ordinary students/forged identity fields, absent/empty/email/unmatched configuration, global 50 cap, removal/next UTC period, and concurrent attempts at the boundary. Release approval was subsequently given; production verification must confirm unchanged counters, protected credential bindings and exact single-account membership.
 
 ## Exact Vercel settings and proxy
 

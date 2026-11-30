@@ -13,7 +13,6 @@ export interface Env {
   DOCUMENTS?: R2Bucket; // Optional legacy adapter, not a production dependency.
   APP_ORIGIN: string;
   OAUTH_ENABLED?: string;
-  OAUTH_ADMIN_TEST_USER_IDS?: string; // Server-only account IDs; OAuth start budget only.
   LIVE_EMAIL_ENABLED?: string;
   LIVE_OWNER_USER_IDS?: string;
   MOCK_DELIVERY_ENABLED?: string;
